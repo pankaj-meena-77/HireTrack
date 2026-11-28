@@ -10,6 +10,9 @@ import Register from './pages/Register'
 import ForgotPassword from './pages/ForgotPassword'
 import Opportunities from './pages/Opportunities'
 import OpportunityDetails from './pages/OpportunityDetails'
+import ForStudents from './pages/ForStudents'
+import ForRecruiters from './pages/ForRecruiters'
+import About from './pages/About'
 
 function Home() {
   return (
@@ -73,6 +76,9 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="*" element={<NotFound />} />
           <Route path="/opportunities/:id" element={<OpportunityDetails />} />
+          <Route path="/for-students" element={<ForStudents />} />
+          <Route path="/for-recruiters" element={<ForRecruiters />} />
+          <Route path="/about" element={<About />} />
         </Routes>
       </div>
 
