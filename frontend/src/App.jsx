@@ -10,6 +10,7 @@ import Register from './pages/Register'
 import ForgotPassword from './pages/ForgotPassword'
 import Opportunities from './pages/Opportunities'
 import OpportunityDetails from './pages/OpportunityDetails'
+import Dashboard from './pages/Dashboard'
 import ForStudents from './pages/ForStudents'
 import ForRecruiters from './pages/ForRecruiters'
 import About from './pages/About'
@@ -25,19 +26,6 @@ function Home() {
   )
 }
 
-
-function Students() {
-  return <h1 className="p-10 text-3xl font-bold">For Students</h1>
-}
-
-function Recruiters() {
-  return <h1 className="p-10 text-3xl font-bold">For Recruiters</h1>
-}
-
-function About() {
-  return <h1 className="p-10 text-3xl font-bold">About HireTrack</h1>
-}
-
 function Contact() {
   return <h1 className="p-10 text-3xl font-bold">Contact Us</h1>
 }
@@ -49,8 +37,6 @@ function Privacy() {
 function Terms() {
   return <h1 className="p-10 text-3xl font-bold">Terms & Conditions</h1>
 }
-
-
 
 function NotFound() {
   return <h1 className="p-10 text-3xl font-bold">404 - Page Not Found</h1>
@@ -65,8 +51,12 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/opportunities" element={<Opportunities />} />
-          <Route path="/students" element={<Students />} />
-          <Route path="/recruiters" element={<Recruiters />} />
+          <Route path="/opportunities/:id" element={<OpportunityDetails />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/students" element={<ForStudents />} />
+          <Route path="/for-students" element={<ForStudents />} />
+          <Route path="/recruiters" element={<ForRecruiters />} />
+          <Route path="/for-recruiters" element={<ForRecruiters />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/privacy" element={<Privacy />} />
@@ -75,10 +65,6 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="*" element={<NotFound />} />
-          <Route path="/opportunities/:id" element={<OpportunityDetails />} />
-          <Route path="/for-students" element={<ForStudents />} />
-          <Route path="/for-recruiters" element={<ForRecruiters />} />
-          <Route path="/about" element={<About />} />
         </Routes>
       </div>
 

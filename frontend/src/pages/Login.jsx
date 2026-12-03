@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { useAuth } from "../context/AuthContext";
 
 const Login = () => {
   const [formData, setFormData] = useState({
@@ -10,6 +11,9 @@ const Login = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -19,11 +23,10 @@ const Login = () => {
     if (error) setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
-    // Basic client-side validation
     if (!formData.email.trim() || !formData.password.trim()) {
       setError("Please enter both your email and password.");
       return;
@@ -34,12 +37,15 @@ const Login = () => {
       return;
     }
 
-    // Simulated login state (will connect to Express backend in Phase 4)
     setLoading(true);
-    setTimeout(() => {
+    try {
+      await login(formData.email, formData.password);
+      navigate("/opportunities");
+    } catch (err) {
+      setError(err.message || "Invalid email or password.");
+    } finally {
       setLoading(false);
-      alert(`UI Test Successful! Ready to connect ${formData.email} to backend API.`);
-    }, 800);
+    }
   };
 
   return (

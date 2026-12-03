@@ -1,108 +1,39 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router";
-
-const DEMO_OPPORTUNITIES = [
-  {
-    id: "1",
-    title: "Frontend Developer Intern",
-    company: "TechNova Labs",
-    location: "Remote",
-    workMode: "Remote",
-    type: "Internship",
-    category: "Web Development",
-    stipend: "₹15,000 / month",
-    duration: "3 Months",
-    skills: ["React", "Tailwind CSS", "JavaScript"],
-    postedAt: "2 days ago",
-  },
-  {
-    id: "2",
-    title: "Junior Backend Engineer",
-    company: "CloudScale Systems",
-    location: "Bengaluru, India",
-    workMode: "Hybrid",
-    type: "Full-Time",
-    category: "Backend Development",
-    stipend: "₹6.5 LPA",
-    duration: "Full-Time",
-    skills: ["Node.js", "Express", "MongoDB"],
-    postedAt: "1 day ago",
-  },
-  {
-    id: "3",
-    title: "UI/UX Design Intern",
-    company: "PixelCraft Studio",
-    location: "Remote",
-    workMode: "Remote",
-    type: "Internship",
-    category: "Design",
-    stipend: "₹12,000 / month",
-    duration: "2 Months",
-    skills: ["Figma", "Wireframing", "Prototyping"],
-    postedAt: "3 days ago",
-  },
-  {
-    id: "4",
-    title: "Software Development Engineer (Fresher)",
-    company: "FinEdge Solutions",
-    location: "Pune, India",
-    workMode: "On-site",
-    type: "Full-Time",
-    category: "Software Engineering",
-    stipend: "₹7.2 LPA",
-    duration: "Full-Time",
-    skills: ["Java", "DSA", "SQL"],
-    postedAt: "Today",
-  },
-  {
-    id: "5",
-    title: "Data Analyst Intern",
-    company: "InsightMetrics",
-    location: "Hyderabad, India",
-    workMode: "Hybrid",
-    type: "Internship",
-    category: "Data & Analytics",
-    stipend: "₹18,000 / month",
-    duration: "6 Months",
-    skills: ["Python", "SQL", "Excel"],
-    postedAt: "4 days ago",
-  },
-  {
-    id: "6",
-    title: "React Native Mobile Developer",
-    company: "AppPulse",
-    location: "Remote",
-    workMode: "Remote",
-    type: "Freelance",
-    category: "Mobile Development",
-    stipend: "₹25,000 / project",
-    duration: "1 Month",
-    skills: ["React Native", "REST APIs", "Git"],
-    postedAt: "5 days ago",
-  },
-];
+import { apiRequest } from "../api/api";
 
 const Opportunities = () => {
+  const [opportunities, setOpportunities] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedType, setSelectedType] = useState("All");
   const [selectedMode, setSelectedMode] = useState("All");
 
-  const filteredOpportunities = DEMO_OPPORTUNITIES.filter((job) => {
-    const matchesSearch =
-      job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.skills.some((skill) =>
-        skill.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+  useEffect(() => {
+    const fetchOpportunities = async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const params = new URLSearchParams();
+        if (searchQuery.trim()) params.append("search", searchQuery.trim());
+        if (selectedType !== "All") params.append("type", selectedType);
+        if (selectedMode !== "All") params.append("mode", selectedMode);
 
-    const matchesType =
-      selectedType === "All" || job.type === selectedType;
+        const queryString = params.toString() ? `?${params.toString()}` : "";
+        const data = await apiRequest(`/opportunities${queryString}`);
+        setOpportunities(data.opportunities || []);
+      } catch (err) {
+        setError(err.message || "Failed to load opportunities.");
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    const matchesMode =
-      selectedMode === "All" || job.workMode === selectedMode;
-
-    return matchesSearch && matchesType && matchesMode;
-  });
+    const debounce = setTimeout(fetchOpportunities, 250);
+    return () => clearTimeout(debounce);
+  }, [searchQuery, selectedType, selectedMode]);
 
   const handleResetFilters = () => {
     setSearchQuery("");
@@ -116,7 +47,7 @@ const Opportunities = () => {
         {/* Page Header */}
         <div className="mb-8">
           <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 mb-3">
-            100% Free Direct Applications • Demo Listings
+            100% Free Direct Applications • Live Listings
           </div>
           <h1 className="text-3xl font-bold text-slate-900">
             Explore Opportunities
@@ -168,7 +99,7 @@ const Opportunities = () => {
                 <option value="All">All Work Modes</option>
                 <option value="Remote">Remote</option>
                 <option value="Hybrid">Hybrid</option>
-                <option value="On-site">On-site</option>
+                <option value="On-Site">On-Site</option>
               </select>
             </div>
           </div>
@@ -178,9 +109,9 @@ const Opportunities = () => {
             <span className="text-slate-600">
               Showing{" "}
               <span className="font-semibold text-slate-900">
-                {filteredOpportunities.length}
+                {opportunities.length}
               </span>{" "}
-              {filteredOpportunities.length === 1 ? "opportunity" : "opportunities"}
+              {opportunities.length === 1 ? "opportunity" : "opportunities"}
             </span>
 
             {(searchQuery || selectedType !== "All" || selectedMode !== "All") && (
@@ -195,8 +126,35 @@ const Opportunities = () => {
           </div>
         </div>
 
-        {/* Opportunities Grid */}
-        {filteredOpportunities.length === 0 ? (
+        {/* Loading State */}
+        {loading && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="h-64 rounded-2xl bg-white border border-slate-200 p-6 animate-pulse"
+              >
+                <div className="h-5 w-1/3 bg-slate-200 rounded mb-4" />
+                <div className="h-6 w-3/4 bg-slate-200 rounded mb-2" />
+                <div className="h-4 w-1/2 bg-slate-200 rounded mb-6" />
+                <div className="h-10 bg-slate-100 rounded mt-auto" />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Error State */}
+        {!loading && error && (
+          <div className="bg-red-50 border border-red-200 rounded-2xl p-8 text-center">
+            <p className="text-red-700 font-semibold">{error}</p>
+            <p className="text-xs text-red-500 mt-1">
+              Ensure your Express server is running on http://localhost:5000
+            </p>
+          </div>
+        )}
+
+        {/* Empty State */}
+        {!loading && !error && opportunities.length === 0 && (
           <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
             <h3 className="text-lg font-semibold text-slate-900">
               No matching opportunities found
@@ -204,19 +162,24 @@ const Opportunities = () => {
             <p className="mt-1 text-sm text-slate-600">
               Try clearing your filters or searching with a broader keyword.
             </p>
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="mt-4 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
-            >
-              Clear All Filters
-            </button>
+            {(searchQuery || selectedType !== "All" || selectedMode !== "All") && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="mt-4 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
+              >
+                Clear All Filters
+              </button>
+            )}
           </div>
-        ) : (
+        )}
+
+        {/* Opportunities Grid */}
+        {!loading && !error && opportunities.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredOpportunities.map((job) => (
+            {opportunities.map((job) => (
               <div
-                key={job.id}
+                key={job._id}
                 className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between"
               >
                 <div>
@@ -225,7 +188,12 @@ const Opportunities = () => {
                     <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700">
                       {job.type}
                     </span>
-                    <span className="text-xs text-slate-500">{job.postedAt}</span>
+                    <span className="text-xs text-slate-500">
+                      {new Date(job.createdAt).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                      })}
+                    </span>
                   </div>
 
                   {/* Title & Company */}
@@ -239,16 +207,16 @@ const Opportunities = () => {
                   {/* Stipend & Mode */}
                   <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-700">
                     <span className="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 font-medium">
-                      {job.stipend}
+                      {job.stipendOrSalary}
                     </span>
                     <span className="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">
-                      {job.workMode}
+                      {job.mode}
                     </span>
                   </div>
 
                   {/* Skills */}
                   <div className="mt-4 flex flex-wrap gap-1.5">
-                    {job.skills.map((skill) => (
+                    {job.skillsRequired?.map((skill) => (
                       <span
                         key={skill}
                         className="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-600"
@@ -262,7 +230,7 @@ const Opportunities = () => {
                 {/* Action Button */}
                 <div className="mt-6 pt-4 border-t border-slate-100">
                   <Link
-                    to={`/opportunities/${job.id}`}
+                    to={`/opportunities/${job._id}`}
                     className="block w-full text-center py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition"
                   >
                     View Details

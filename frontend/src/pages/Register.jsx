@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { useAuth } from "../context/AuthContext";
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -7,7 +8,7 @@ const Register = () => {
     email: "",
     password: "",
     confirmPassword: "",
-    role: "student", // "student" or "recruiter" (Admin cannot be self-assigned)
+    role: "student",
     acceptTerms: false,
   });
 
@@ -15,6 +16,9 @@ const Register = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const { register } = useAuth();
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -33,11 +37,10 @@ const Register = () => {
     if (error) setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
-    // Client-side validation
     if (!formData.fullName.trim()) {
       setError("Please enter your full name.");
       return;
@@ -63,14 +66,20 @@ const Register = () => {
       return;
     }
 
-    // Simulated registration (will connect to Express + MongoDB in Phase 4)
     setLoading(true);
-    setTimeout(() => {
+    try {
+      await register({
+        name: formData.fullName.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
+        role: formData.role,
+      });
+      navigate("/opportunities");
+    } catch (err) {
+      setError(err.message || "Registration failed. Please try again.");
+    } finally {
       setLoading(false);
-      alert(
-        `UI Test Successful! Ready to register ${formData.fullName} as a ${formData.role} on the backend.`
-      );
-    }, 800);
+    }
   };
 
   return (
