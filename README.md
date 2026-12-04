@@ -1,63 +1,44 @@
-# HireTrack
+# HireTrack — Full-Stack Job & Internship Board
 
-### Smart Career & Opportunity Platform
+HireTrack is a full-stack MERN (MongoDB, Express.js, React, Node.js) recruitment and opportunity-tracking web application designed to connect students and early-career engineers directly with recruiters—with zero application fees and real-time application status tracking.
 
-**One platform. Multiple opportunities. Better career choices.**
+---
 
-HireTrack is a free career and opportunity platform designed to connect students, job seekers, recruiters, and companies.
+## Key Features
 
-## Project Vision
+### For Students & Job Seekers
+- **Explore Opportunities:** Search and filter internships, full-time roles, and freelance openings by keyword, role type, and work mode (`Remote`, `Hybrid`, `On-Site`).
+- **One-Click Direct Applications:** Submit applications directly with a resume/portfolio link and cover note.
+- **Application Tracker Dashboard:** Track real-time application statuses (`Applied`, `Shortlisted`, `Interview`, `Selected`, `Rejected`) along with summary metrics.
 
-Help users discover relevant career opportunities, understand their compatibility, and manage their applications in one place.
+### For Recruiters & Employers
+- **Post Opportunities:** Publish detailed job and internship listings with required skills, compensation, work mode, and deadlines.
+- **Applicant Pipeline Management:** Review candidate profiles, resumes, and cover notes per listing, and update hiring statuses in real time.
 
-## Core Features
+### Authentication & Security
+- **JWT-Based Authentication:** Stateless authentication with role-based access control (`student` vs. `recruiter`) and persistent sessions.
 
-- Student and recruiter accounts
-- Smart opportunity matching
-- Internship and job discovery
-- Application tracking
-- Saved and comparison opportunities
-- Company verification
-- Email and in-app notifications
-- Separate student, recruiter, and admin dashboards
+---
 
-## Technology Stack
+## Tech Stack
 
-**Frontend**
-- React.js
-- Vite
-- Tailwind CSS
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React, React Router, Vite, Tailwind CSS |
+| **Backend** | Node.js, Express.js, JWT (`jsonwebtoken`), `bcryptjs` |
+| **Database** | MongoDB Atlas, Mongoose |
 
-**Backend**
-- Node.js
-- Express.js
-- MongoDB
-
-**Tools**
-- Git and GitHub
-- VS Code
-- Postman
+---
 
 ## Project Structure
 
 ```text
-HireTrack/
-├── frontend/
-├── backend/
-├── docs/
-├── screenshots/
-├── README.md
-└── .gitignore
-```
-
-## Project Status
-
-Currently under development.
-
-## Developer
-
-Pankaj Rawat
-
----
-
-*HireTrack V1 will be free for all users.*
+hiretrack/
+├── backend/                 # Express REST API, Mongoose models, JWT middleware & seed script
+├── frontend/                # React + Vite + Tailwind CSS client application
+│   └── src/
+│       ├── api/             # Fetch wrapper with automatic Bearer token injection
+│       ├── components/      # Reusable layout & homepage UI components
+│       ├── context/         # AuthContext for session & role state management
+│       └── pages/           # Login, Register, Opportunities, OpportunityDetails, Dashboard
+└── README.md
