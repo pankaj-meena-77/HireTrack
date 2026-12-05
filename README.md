@@ -4,6 +4,22 @@ HireTrack is a full-stack MERN (MongoDB, Express.js, React, Node.js) recruitment
 
 ---
 
+## Live Deployment & Demo Credentials
+
+- **Live Web App (Vercel):** https://hire-track-mocha.vercel.app
+- **REST API Base URL (Render):** https://hiretrack-m90e.onrender.com/api/opportunities
+
+> **Note:** The backend API is hosted on Render's free tier and spins down after periods of inactivity. Please allow ~30–50 seconds for the initial cold-start request to wake the server.
+
+### Demo Accounts (One-Click Testing)
+
+| Role | Email | Password | Capabilities |
+| :--- | :--- | :--- | :--- |
+| **Recruiter** | `recruiter@hiretrack.dev` | `<YOUR_SEEDED_RECRUITER_PASSWORD>` | Post new opportunities, manage listings, review applicants |
+| **Student** | `<YOUR_SEEDED_STUDENT_EMAIL>` | `<YOUR_SEEDED_STUDENT_PASSWORD>` | Browse/filter roles, apply with one click, track application status |
+
+---
+
 ## Key Features
 
 ### For Students & Job Seekers
@@ -27,6 +43,7 @@ HireTrack is a full-stack MERN (MongoDB, Express.js, React, Node.js) recruitment
 | **Frontend** | React, React Router, Vite, Tailwind CSS |
 | **Backend** | Node.js, Express.js, JWT (`jsonwebtoken`), `bcryptjs` |
 | **Database** | MongoDB Atlas, Mongoose |
+| **Deployment** | Vercel (Frontend), Render (Backend API) |
 
 ---
 
@@ -36,9 +53,10 @@ HireTrack is a full-stack MERN (MongoDB, Express.js, React, Node.js) recruitment
 hiretrack/
 ├── backend/                 # Express REST API, Mongoose models, JWT middleware & seed script
 ├── frontend/                # React + Vite + Tailwind CSS client application
-│   └── src/
-│       ├── api/             # Fetch wrapper with automatic Bearer token injection
-│       ├── components/      # Reusable layout & homepage UI components
-│       ├── context/         # AuthContext for session & role state management
-│       └── pages/           # Login, Register, Opportunities, OpportunityDetails, Dashboard
+│   ├── src/
+│   │   ├── api/             # Fetch wrapper with automatic Bearer token injection
+│   │   ├── components/      # Reusable layout & homepage UI components
+│   │   ├── context/         # AuthContext for session & role state management
+│   │   └── pages/           # Login, Register, Opportunities, OpportunityDetails, Dashboard
+│   └── vercel.json          # SPA rewrite rules for client-side routing
 └── README.md
